@@ -235,6 +235,18 @@ instead of the description, which is logged against that id. Pass your own mappe
 `RestControllerAdapterMethodInvoker`, or declare it as a bean with the Spring Boot starter, to change how error
 codes surface over HTTP.
 
+A validation failure is a semantic error rather than a syntax error, so `422 Unprocessable Content` describes it more
+precisely than `400`. To avoid a breaking change the default stays `400`; set `honeycomb.rest.validation-status` to
+`422` with the starter (or pass `422` to `new DefaultFailureProblemMapper(422)`) to report `VALIDATION` error codes
+that way. `400` and `422` are the only accepted values. Malformed requests, such as a missing or unconvertible
+parameter, stay `400` either way.
+
+```yaml
+honeycomb:
+   rest:
+      validation-status: 422
+```
+
 On Spring Boot, depend on `honeycomb-starter-web` instead of `honeycomb-rest-spring` and there is nothing to
 wire — the starter auto-configures the handler mapping and handler adapter (along with the route template
 parser, the method invoker and the `FailureProblemMapper` they need) in every servlet web application:

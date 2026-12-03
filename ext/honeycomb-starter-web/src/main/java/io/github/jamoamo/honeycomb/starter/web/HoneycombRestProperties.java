@@ -38,12 +38,15 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *        defaults to {@link RestControllerAdapterHandlerMapping#DEFAULT_ORDER}. It must stay ahead of
  *        Spring's static resource mapping, which matches {@code /**} at
  *        {@link org.springframework.core.Ordered#LOWEST_PRECEDENCE} {@code - 1}
+ * @param validationStatus the HTTP status reported for {@code VALIDATION} error codes, either {@code 400} (the
+ *        default) or {@code 422}
  * @since 1.0.0
  */
 @ConfigurationProperties(prefix = HoneycombRestProperties.PREFIX)
 public record HoneycombRestProperties(
    @DefaultValue("true") boolean enabled,
-   @DefaultValue("1") int order)
+   @DefaultValue("1") int order,
+   @DefaultValue("400") int validationStatus)
 {
    /**
     * The prefix of every property in this group.

@@ -233,13 +233,14 @@ public class HoneycombRestAutoConfiguration
     * The policy that maps failed endpoint results to problem details; declare a {@link FailureProblemMapper} bean
     * to change how error codes surface over HTTP.
     *
+    * @param properties the REST properties, which set the status reported for validation failures
     * @return the failure problem mapper
     */
    @Bean
    @ConditionalOnMissingBean
-   public FailureProblemMapper honeycombFailureProblemMapper()
+   public FailureProblemMapper honeycombFailureProblemMapper(final HoneycombRestProperties properties)
    {
-      return new DefaultFailureProblemMapper();
+      return new DefaultFailureProblemMapper(properties.validationStatus());
    }
 
    /**

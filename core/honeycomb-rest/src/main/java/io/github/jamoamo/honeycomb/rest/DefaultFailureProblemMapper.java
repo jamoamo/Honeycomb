@@ -58,26 +58,62 @@ public final class DefaultFailureProblemMapper implements FailureProblemMapper
    public static final String INTERNAL_SERVER_ERROR_DETAIL =
       ExceptionProblemDetailMapper.INTERNAL_SERVER_ERROR_DETAIL;
 
+   /**
+    * The status reported for {@link ErrorCategory#VALIDATION} failures unless configured otherwise.
+    */
+   public static final int DEFAULT_VALIDATION_STATUS = 400;
+
+   /**
+    * The alternative status for {@link ErrorCategory#VALIDATION} failures: the input is well formed but is
+    * semantically unacceptable.
+    */
+   public static final int UNPROCESSABLE_CONTENT_STATUS = 422;
+
    private static final int FIRST_SERVER_ERROR_STATUS = 500;
 
    private final Logger logger;
+   private final HttpStatus validationStatus;
 
    /**
-    * Constructor.
+    * Constructor, reporting validation failures as {@code 400 Bad Request}.
     */
    public DefaultFailureProblemMapper()
    {
-      this(LoggerFactory.getLogger(DefaultFailureProblemMapper.class));
+      this(DEFAULT_VALIDATION_STATUS);
    }
 
    /**
     * Constructor.
     *
+    * @param validationStatus the status reported for {@link ErrorCategory#VALIDATION} failures, either {@code 400}
+    *                         or {@code 422}
+    * @throws IllegalArgumentException if the status is neither {@code 400} nor {@code 422}
+    */
+   public DefaultFailureProblemMapper(final int validationStatus)
+   {
+      this(LoggerFactory.getLogger(DefaultFailureProblemMapper.class), validationStatus);
+   }
+
+   /**
+    * Constructor, reporting validation failures as {@code 400 Bad Request}.
+    *
     * @param logger the logger server-side failures are reported to
     */
    DefaultFailureProblemMapper(final Logger logger)
    {
+      this(logger, DEFAULT_VALIDATION_STATUS);
+   }
+
+   /**
+    * Constructor.
+    *
+    * @param logger           the logger server-side failures are reported to
+    * @param validationStatus the status reported for validation failures, either {@code 400} or {@code 422}
+    */
+   DefaultFailureProblemMapper(final Logger logger, final int validationStatus)
+   {
       this.logger = logger;
+      this.validationStatus = HttpStatus.forValidation(validationStatus);
    }
 
    /**
@@ -103,7 +139,9 @@ public final class DefaultFailureProblemMapper implements FailureProblemMapper
    public ProblemDetail map(final ErrorCode errorCode, final List<FieldError> errors, final RestRequest request)
    {
       Objects.requireNonNull(errorCode, "errorCode cannot be null");
-      HttpStatus status = HttpStatus.of(errorCode.category());
+      HttpStatus status = errorCode.category() == ErrorCategory.VALIDATION
+         ? validationStatus
+         : HttpStatus.of(errorCode.category());
 
       if (status.code() >= FIRST_SERVER_ERROR_STATUS)
       {
@@ -127,6 +165,7 @@ public final class DefaultFailureProblemMapper implements FailureProblemMapper
    private enum HttpStatus
    {
       BAD_REQUEST(ErrorCategory.VALIDATION, 400, "Bad Request"),
+      UNPROCESSABLE_CONTENT(ErrorCategory.VALIDATION, 422, "Unprocessable Content"),
       UNAUTHORIZED(ErrorCategory.UNAUTHORISED, 401, "Unauthorized"),
       FORBIDDEN(ErrorCategory.FORBIDDEN, 403, "Forbidden"),
       NOT_FOUND(ErrorCategory.NOT_FOUND, 404, "Not Found"),
@@ -156,6 +195,17 @@ public final class DefaultFailureProblemMapper implements FailureProblemMapper
       String title()
       {
          return title;
+      }
+
+      static HttpStatus forValidation(final int code)
+      {
+         return switch (code)
+         {
+            case DEFAULT_VALIDATION_STATUS -> BAD_REQUEST;
+            case UNPROCESSABLE_CONTENT_STATUS -> UNPROCESSABLE_CONTENT;
+            default -> throw new IllegalArgumentException(
+               "The validation status must be 400 or 422 but was " + code);
+         };
       }
 
       static HttpStatus of(final ErrorCategory category)

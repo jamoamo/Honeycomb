@@ -20,6 +20,13 @@
          "description": "Order of the Honeycomb REST handler mapping among the application's handler mappings. Must stay ahead of Spring's static resource mapping, which matches /** at Ordered.LOWEST_PRECEDENCE - 1.",
          "sourceType": "io.github.jamoamo.honeycomb.starter.web.HoneycombRestProperties",
          "defaultValue": 1
+      },
+      {
+         "name": "honeycomb.rest.validation-status",
+         "type": "java.lang.Integer",
+         "description": "HTTP status reported for VALIDATION error codes: 400 (Bad Request) or 422 (Unprocessable Content). Malformed requests are always 400.",
+         "sourceType": "io.github.jamoamo.honeycomb.starter.web.HoneycombRestProperties",
+         "defaultValue": 400
       }
    ],
    "hints": []

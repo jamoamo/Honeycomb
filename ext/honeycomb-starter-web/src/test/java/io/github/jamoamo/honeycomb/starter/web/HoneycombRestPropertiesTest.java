@@ -37,21 +37,21 @@ class HoneycombRestPropertiesTest
    @Test
    void exposesTheConfiguredValue()
    {
-      assertThat(new HoneycombRestProperties(false, 1).enabled()).isFalse();
-      assertThat(new HoneycombRestProperties(true, 1).enabled()).isTrue();
-      assertThat(new HoneycombRestProperties(true, -20).order()).isEqualTo(-20);
+      assertThat(new HoneycombRestProperties(false, 1, 400).enabled()).isFalse();
+      assertThat(new HoneycombRestProperties(true, 1, 400).enabled()).isTrue();
+      assertThat(new HoneycombRestProperties(true, -20, 400).order()).isEqualTo(-20);
    }
 
    @Test
    void hasAValueBasedIdentity()
    {
-      HoneycombRestProperties properties = new HoneycombRestProperties(true, 1);
+      HoneycombRestProperties properties = new HoneycombRestProperties(true, 1, 400);
 
       assertThat(properties)
-         .isEqualTo(new HoneycombRestProperties(true, 1))
-         .hasSameHashCodeAs(new HoneycombRestProperties(true, 1))
-         .isNotEqualTo(new HoneycombRestProperties(false, 1))
-         .isNotEqualTo(new HoneycombRestProperties(true, 2));
+         .isEqualTo(new HoneycombRestProperties(true, 1, 400))
+         .hasSameHashCodeAs(new HoneycombRestProperties(true, 1, 400))
+         .isNotEqualTo(new HoneycombRestProperties(false, 1, 400))
+         .isNotEqualTo(new HoneycombRestProperties(true, 2, 400));
       assertThat(properties.toString()).contains("enabled=true");
       assertThat(properties.toString()).contains("order=1");
    }

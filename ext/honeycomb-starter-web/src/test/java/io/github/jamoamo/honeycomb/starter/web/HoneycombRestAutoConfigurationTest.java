@@ -374,6 +374,38 @@ class HoneycombRestAutoConfigurationTest
    }
 
    @Test
+   void reportsValidationFailuresAs400ByDefault()
+   {
+      runner.run(context -> assertThat(validationStatus(context.getBean(FailureProblemMapper.class))).isEqualTo(400));
+   }
+
+   @Test
+   void reportsValidationFailuresAs422WhenConfigured()
+   {
+      runner.withPropertyValues("honeycomb.rest.validation-status=422")
+         .run(context -> {
+            assertThat(context.getBean(HoneycombRestProperties.class).validationStatus()).isEqualTo(422);
+            assertThat(validationStatus(context.getBean(FailureProblemMapper.class))).isEqualTo(422);
+         });
+   }
+
+   @Test
+   void failsToStartWithAnUnsupportedValidationStatus()
+   {
+      runner.withPropertyValues("honeycomb.rest.validation-status=409")
+         .run(context -> assertThat(context).hasFailed());
+   }
+
+   private static int validationStatus(final FailureProblemMapper mapper)
+   {
+      return mapper.map(
+         new io.github.jamoamo.honeycomb.types.ErrorCode(
+            "INVALID", io.github.jamoamo.honeycomb.types.ErrorCategory.VALIDATION, "Rejected."),
+         List.of(),
+         new GetRequest()).status();
+   }
+
+   @Test
    void bindsTheOrderProperty()
    {
       runner.withPropertyValues("honeycomb.rest.order=-50")
