@@ -37,6 +37,7 @@ import org.slf4j.Logger;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -68,6 +69,42 @@ public class DefaultFailureProblemMapperTest
    {
       assertThat(DefaultFailureProblemMapper.status(category)).isEqualTo(expected);
       assertThat(mapper.map(new ErrorCode("C", category, "D."), List.of(), request).status()).isEqualTo(expected);
+   }
+
+   @Test
+   @DisplayName("reports validation failures as 422 Unprocessable Content when configured")
+   public void testUnprocessableValidationStatus()
+   {
+      DefaultFailureProblemMapper unprocessable = new DefaultFailureProblemMapper(logger, 422);
+
+      ProblemDetail problem = unprocessable.map(
+         new ErrorCode("INVALID", ErrorCategory.VALIDATION, "Rejected."), List.of(), request);
+
+      assertThat(problem.status()).isEqualTo(422);
+      assertThat(problem.title()).isEqualTo("Unprocessable Content");
+      assertThat(unprocessable.map(new ErrorCode("C", ErrorCategory.CONFLICT, "D."), List.of(), request).status())
+         .isEqualTo(409);
+   }
+
+   @Test
+   @DisplayName("keeps 400 Bad Request for validation failures by default")
+   public void testDefaultValidationStatus()
+   {
+      ProblemDetail problem = mapper.map(
+         new ErrorCode("INVALID", ErrorCategory.VALIDATION, "Rejected."), List.of(), request);
+
+      assertThat(problem.status()).isEqualTo(400);
+      assertThat(problem.title()).isEqualTo("Bad Request");
+   }
+
+   @ParameterizedTest
+   @CsvSource({"200", "409", "0"})
+   @DisplayName("rejects a validation status other than 400 or 422")
+   public void testUnsupportedValidationStatus(final int status)
+   {
+      assertThatThrownBy(() -> new DefaultFailureProblemMapper(logger, status))
+         .isInstanceOf(IllegalArgumentException.class)
+         .hasMessageContaining("400 or 422");
    }
 
    @Test
