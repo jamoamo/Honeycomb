@@ -28,9 +28,11 @@ import io.github.jamoamo.honeycomb.rest.ApiRouteMatcher;
 import io.github.jamoamo.honeycomb.rest.HandlerMethod;
 import io.github.jamoamo.honeycomb.rest.PathTemplateParser;
 import io.github.jamoamo.honeycomb.rest.adapter.Endpoint;
+import io.github.jamoamo.honeycomb.rest.adapter.HeaderParam;
 import io.github.jamoamo.honeycomb.rest.adapter.PathVariable;
 import io.github.jamoamo.honeycomb.rest.adapter.QueryParam;
 import io.github.jamoamo.honeycomb.rest.adapter.RestControllerAdapter;
+import io.github.jamoamo.honeycomb.rest.auth.CurrentPrincipal;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.servlet.handler.AbstractHandlerMapping;
@@ -141,9 +143,18 @@ public final class RestControllerAdapterHandlerMapping extends AbstractHandlerMa
       }
    }
 
+   /**
+    * A parameter is bound to the request body unless another resolver claims it: path variables, query and header
+    * parameters, and the current principal.
+    *
+    * @param parameter the endpoint method parameter
+    * @return whether the parameter is bound to the request body
+    */
    private static boolean isBodyParameter(final Parameter parameter)
    {
       return !parameter.isAnnotationPresent(PathVariable.class)
-         && !parameter.isAnnotationPresent(QueryParam.class);
+         && !parameter.isAnnotationPresent(QueryParam.class)
+         && !parameter.isAnnotationPresent(HeaderParam.class)
+         && !parameter.isAnnotationPresent(CurrentPrincipal.class);
    }
 }
