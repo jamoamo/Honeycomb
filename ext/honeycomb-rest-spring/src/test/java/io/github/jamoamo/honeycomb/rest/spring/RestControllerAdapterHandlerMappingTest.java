@@ -26,9 +26,12 @@ package io.github.jamoamo.honeycomb.rest.spring;
 import io.github.jamoamo.honeycomb.rest.HttpVerb;
 import io.github.jamoamo.honeycomb.rest.RouteMatch;
 import io.github.jamoamo.honeycomb.rest.adapter.Endpoint;
+import io.github.jamoamo.honeycomb.rest.adapter.HeaderParam;
 import io.github.jamoamo.honeycomb.rest.adapter.PathVariable;
 import io.github.jamoamo.honeycomb.rest.adapter.QueryParam;
 import io.github.jamoamo.honeycomb.rest.adapter.RestControllerAdapter;
+import io.github.jamoamo.honeycomb.rest.auth.AuthenticatedPrincipal;
+import io.github.jamoamo.honeycomb.rest.auth.CurrentPrincipal;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -151,6 +154,28 @@ public class RestControllerAdapterHandlerMappingTest
       assertThatExceptionOfType(BeanCreationException.class)
          .isThrownBy(() -> mapping(TwoBodyAdapter.class))
          .withRootCauseInstanceOf(IllegalStateException.class);
+   }
+
+   @RestControllerAdapter(apiPath = "/things")
+   public static class BodyWithHeaderAndPrincipalAdapter
+   {
+      @Endpoint(path = "", method = HttpVerb.POST)
+      public String create(
+         final String body,
+         @HeaderParam("X-Trace") final String trace,
+         @CurrentPrincipal final AuthenticatedPrincipal caller)
+      {
+         return body + trace + caller.subject();
+      }
+   }
+
+   @Test
+   @DisplayName("does not count header parameters or the current principal as body parameters")
+   public void testAllowsBodyWithHeaderAndPrincipal()
+   {
+      RestControllerAdapterHandlerMapping mapping = mapping(BodyWithHeaderAndPrincipalAdapter.class);
+
+      assertThat(mapping.getHandlerInternal(new MockHttpServletRequest("POST", "/things"))).isNotNull();
    }
 
    private static RestControllerAdapterHandlerMapping mapping(final Class<?> adapterClass)
