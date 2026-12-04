@@ -6,7 +6,7 @@
 
    <groupId>io.github.jamoamo.honeycomb</groupId>
    <artifactId>honeycomb-parent</artifactId>
-   <version>1.2.1</version>
+   <version>1.2.2-SNAPSHOT</version>
    <packaging>pom</packaging>
 
    <name>Honeycomb Parent</name>
